@@ -1,5 +1,6 @@
 using HarmonyLib;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -17,19 +18,18 @@ internal class CosmeticData
 
     internal void SendCosmetics()
     {
-        var ids = new List<string>();
+        List<string> ids = [pc.netId.ToString()];
         for (int i = 0; i < activeCosmetics.Count; i++)
         {
-            ids.Add(activeCosmetics[i].id.ToString());
+            ids.Add(activeCosmetics[i].id);
         }
-        string text = string.Join(",", ids);
+        string text = "BigFit:" + string.Join(",", ids);
 
         Il2CppSystem.Collections.Generic.List<PlayerCharacter>.Enumerator enumerator = PlayerCharacter.allPlayerCharacters.GetEnumerator();
         while (enumerator.MoveNext())
         {
             PlayerCharacter current = enumerator.Current;
-            bool flag = false;
-            current.texter.CompleteInput(text, out flag);
+            current.texter.CompleteInput(text, out bool _);
         }
     }
 
@@ -279,6 +279,35 @@ internal static class PlayerCharacterPatch
     internal static List<CosmeticData> playerCosmetics = new();
     internal static CosmeticData myCosmetics;
 
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(TextChatSource), nameof(TextChatSource.AddMessage))]
+    private static bool MessagePatch(ref TextChatMessage message)
+    {
+        if (message.message.StartsWith("BigFit:"))
+        {
+            UpdateCosmetics(message.message[7..].Split(","));
+            return false;
+        }
+        return true;
+    }
+
+    private static void UpdateCosmetics(string[] list)
+    {
+        if (myPlayerChar.netId.ToString() == list[0])
+        {
+            myCosmetics.activeCosmetics = [];
+            for (int i = 1; i < list.Length; i++)
+            {
+                Cosmetic cosm = Plugin.cosmetics.Find(c => c.id == list[i]);
+                if (cosm != null)
+                {
+                    myCosmetics.activeCosmetics.Add(cosm);
+                }
+                myCosmetics.UpdateCosmetics();
+            }
+        }
+    }
+
     [HarmonyPostfix]
     [HarmonyPatch(typeof(PlayerCharacter), nameof(PlayerCharacter.Start))]
     private static void InitializeDataPatch(PlayerCharacter __instance)
@@ -321,6 +350,6 @@ internal static class PlayerCharacterPatch
         myCosmetics = cosms;
         myPlayerChar = __instance;
         cosms.SendCosmetics();
-        cosms.UpdateCosmetics();
+        // cosms.UpdateCosmetics();
     }
 }
