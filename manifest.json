@@ -1,0 +1,9 @@
+{
+  "name": "BigFit",
+  "description": "Big Walk Cosmetics API",
+  "version_number": "1.0.0",
+  "dependencies": [
+    "BepInEx-BepInExPack_IL2CPP-6.0.788"
+  ],
+  "website_url": "https://github.com/OwOmay/BigFit"
+}
