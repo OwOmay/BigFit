@@ -7,28 +7,44 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using Il2CppInterop.Runtime;
 using UnityEngine;
+using HarmonyLib;
+using System.Collections.Generic;
 
 namespace BigFit;
 
 [BepInPlugin(Guid, Name, Version)]
 public class Plugin : BasePlugin
 {
-    public const string Guid = "bigfit";
+    public const string Guid = "owomay.bigfit";
     public const string Name = "Big Fit";
     public const string Version = "1.0.0";
 
     internal static ManualLogSource Logger;
 
+    public static List<Cosmetic> cosmetics = [];
+
     public override void Load()
     {
         Logger = Log;
-        Logger.LogInfo($"{Name} loaded");
 
         string pluginDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         string bundlePath = Path.Combine(pluginDir, "bigfit");
 
         AssetBundle bun = NativeBundle.LoadFromFile(bundlePath);
-        GameObject model = bun.LoadAsset<GameObject>("Assets/TopHat.fbx");
+
+        RegisterCosmetic(new Cosmetic() { name = "Top Hat", id = "bigfit.tophat", parent = "head", model = NativeBundle.LoadGameObject(bun, "assets/tophat.fbx") });
+
+        var harmony = new Harmony(Guid);
+        harmony.PatchAll();
+
+        Logger.LogInfo($"{Name} loaded");
+    }
+
+    public void RegisterCosmetic(Cosmetic cosm)
+    {
+        UnityEngine.Object.DontDestroyOnLoad(cosm.model);
+        cosm.model.hideFlags = HideFlags.HideAndDontSave;
+        cosmetics.Add(cosm);
     }
 
     // https://github.com/markviews/BigPuzzleSDK/blob/main/Mod/Plugin.cs#L522
