@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/mods/">
+    <Project Path="mods/BigFit/BigFit.csproj" />
+    <Project Path="mods/BigStyle/BigStyle.csproj" />
+  </Folder>
+</Solution>

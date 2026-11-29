@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<AssemblyName>BigStyle</AssemblyName>
+		<Version>1.0.0</Version>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../BigFit/BigFit.csproj" />
+	</ItemGroup>
+
+	<Target Name="DeployToBepInEx" AfterTargets="Build" Condition="Exists('$(BigWalkBepInEx)/plugins') And '$(SkipDeploy)' != 'true'">
+		<MakeDir Directories="$(BigWalkBepInEx)/plugins/BigStyle" />
+		<Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BigWalkBepInEx)/plugins/BigStyle" />
+		<Copy SourceFiles="Assets/bigstyle" DestinationFolder="$(BigWalkBepInEx)/plugins/BigStyle" />
+	</Target>
+
+</Project>
