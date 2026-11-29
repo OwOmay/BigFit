@@ -32,6 +32,8 @@
 	    <Reference Include="UnityEngine"><HintPath>$(InteropDir)/UnityEngine.dll</HintPath><Private>false</Private></Reference>
 	    <Reference Include="UnityEngine.CoreModule"><HintPath>$(InteropDir)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
 	    <Reference Include="UnityEngine.AssetBundleModule"><HintPath>$(InteropDir)/UnityEngine.AssetBundleModule.dll</HintPath><Private>false</Private></Reference>
+	    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(InteropDir)/UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+	    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(InteropDir)/UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
 	    <Reference Include="Mirror"><HintPath>$(InteropDir)/Mirror.dll</HintPath><Private>false</Private></Reference>
 	</ItemGroup>
 

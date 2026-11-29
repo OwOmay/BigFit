@@ -5,6 +5,7 @@ using System;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using Il2CppInterop.Runtime.Injection;
 using Il2CppInterop.Runtime;
 using UnityEngine;
 using HarmonyLib;
@@ -39,6 +40,13 @@ public class Plugin : BasePlugin
 
         var harmony = new Harmony(Guid);
         harmony.PatchAll();
+
+        ClassInjector.RegisterTypeInIl2Cpp<CosmeticUI>();
+
+        GameObject uiObj = new GameObject("BigFit_CosmeticUI");
+        uiObj.hideFlags = HideFlags.HideAndDontSave;
+        UnityEngine.Object.DontDestroyOnLoad(uiObj);
+        uiObj.AddComponent<CosmeticUI>();
 
         Logger.LogInfo($"{Name} loaded");
     }
