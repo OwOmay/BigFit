@@ -16,6 +16,8 @@ internal class CosmeticData
     internal Dictionary<string, Transform> meshes = [];
     internal List<Cosmetic> activeCosmetics = [];
 
+    internal List<GameObject> spawnedCosmetics = [];
+
     internal void SendCosmetics()
     {
         List<string> ids = [pc.netId.ToString()];
@@ -33,8 +35,37 @@ internal class CosmeticData
         }
     }
 
+    internal void ClearCosmetics()
+    {
+        HashSet<Renderer> removedRenderers = [];
+
+        for (int i = 0; i < spawnedCosmetics.Count; i++)
+        {
+            GameObject obj = spawnedCosmetics[i];
+
+            Il2CppArrayBase<Renderer> renderers = obj.GetComponentsInChildren<Renderer>(true);
+            for (int j = 0; j < renderers.Count; j++)
+            {
+                if (renderers[j] != null)
+                {
+                    removedRenderers.Add(renderers[j]);
+                }
+            }
+
+            UnityEngine.Object.Destroy(obj);
+        }
+
+        spawnedCosmetics.Clear();
+
+        pc.looks.headRenderers = FilterLooksRenderers(pc.looks.headRenderers, removedRenderers);
+        pc.looks.torsoRenderers = FilterLooksRenderers(pc.looks.torsoRenderers, removedRenderers);
+        pc.looks.legsRenderers = FilterLooksRenderers(pc.looks.legsRenderers, removedRenderers);
+    }
+
     internal void UpdateCosmetics()
     {
+        ClearCosmetics();
+
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         int playerLayer = LayerMask.NameToLayer("Player");
 
@@ -42,6 +73,8 @@ internal class CosmeticData
         {
             Transform parent = meshes[cosmetic.parent];
             GameObject cosm = UnityEngine.Object.Instantiate(cosmetic.model, parent, false);
+
+            spawnedCosmetics.Add(cosm);
 
             Il2CppArrayBase<Transform> allTransforms = cosm.GetComponentsInChildren<Transform>(true);
             for (int i = 0; i < allTransforms.Length; i++)
@@ -75,8 +108,7 @@ internal class CosmeticData
                     ConvertShader(materials[j], shader);
                 }
 
-                PlayerLooks.LooksRenderer looksRenderer = new();
-                looksRenderer.renderer = renderer;
+                PlayerLooks.LooksRenderer looksRenderer = new() { renderer = renderer };
                 looksRenderer.SetLocal(cosmetic.parent == "head" || cosmetic.parent == "torso");
                 looksRenderer.remote = true;
                 if (!pc.isLocalPlayer)
@@ -130,11 +162,6 @@ internal class CosmeticData
         int standardMode = mat.HasProperty("_Mode") ? Mathf.RoundToInt(mat.GetFloat("_Mode")) : 0;
 
         mat.shader = shader;
-
-        if (baseColor.a <= 0.001f && baseMap == null)
-        {
-            baseColor.a = 1f;
-        }
 
         if (mat.HasProperty("_BaseColor"))
         {
@@ -240,6 +267,34 @@ internal class CosmeticData
         return result;
     }
 
+    private static Il2CppReferenceArray<PlayerLooks.LooksRenderer> FilterLooksRenderers(
+            Il2CppReferenceArray<PlayerLooks.LooksRenderer> existing,
+            HashSet<Renderer> removedRenderers)
+    {
+        if (existing == null || existing.Length == 0)
+        {
+            return existing;
+        }
+
+        List<PlayerLooks.LooksRenderer> kept = [];
+        for (int i = 0; i < existing.Length; i++)
+        {
+            PlayerLooks.LooksRenderer entry = existing[i];
+            if (!removedRenderers.Contains(entry.renderer))
+            {
+                kept.Add(entry);
+            }
+        }
+
+        var result = new Il2CppReferenceArray<PlayerLooks.LooksRenderer>(kept.Count);
+        for (int i = 0; i < kept.Count; i++)
+        {
+            result[i] = kept[i];
+        }
+
+        return result;
+    }
+
     internal void FindArmature(PlayerCharacter character)
     {
         pc = character;
@@ -276,7 +331,7 @@ internal class CosmeticData
 internal static class PlayerCharacterPatch
 {
     internal static PlayerCharacter myPlayerChar;
-    internal static List<CosmeticData> playerCosmetics = new();
+    internal static List<CosmeticData> playerCosmetics = [];
     internal static CosmeticData myCosmetics;
 
     [HarmonyPrefix]
@@ -314,10 +369,9 @@ internal static class PlayerCharacterPatch
     {
         if (__instance.isLocalPlayer)
         {
-            playerCosmetics = new List<CosmeticData>();
+            playerCosmetics = [];
         }
         CosmeticData cosms = new();
-        cosms.activeCosmetics.Add(Plugin.cosmetics[0]);
         cosms.FindArmature(__instance);
         cosms.FindMeshes();
         playerCosmetics.Add(cosms);
@@ -350,6 +404,5 @@ internal static class PlayerCharacterPatch
         myCosmetics = cosms;
         myPlayerChar = __instance;
         cosms.SendCosmetics();
-        // cosms.UpdateCosmetics();
     }
 }

@@ -33,6 +33,9 @@ public class Plugin : BasePlugin
         AssetBundle bun = NativeBundle.LoadFromFile(bundlePath);
 
         RegisterCosmetic(new Cosmetic() { name = "Top Hat", id = "bigfit.tophat", parent = "head", model = NativeBundle.LoadGameObject(bun, "assets/tophat.fbx") });
+        RegisterCosmetic(new Cosmetic() { name = "Cloak", id = "bigfit.cloak", parent = "torso", model = NativeBundle.LoadGameObject(bun, "assets/cloak.fbx") });
+        RegisterCosmetic(new Cosmetic() { name = "Alien Antennae", id = "bigfit.antennae", parent = "head", model = NativeBundle.LoadGameObject(bun, "assets/antennae.fbx") });
+        RegisterCosmetic(new Cosmetic() { name = "Monocle", id = "bigfit.monocle", parent = "head", model = NativeBundle.LoadGameObject(bun, "assets/monocle.fbx") });
 
         var harmony = new Harmony(Guid);
         harmony.PatchAll();
