@@ -25,12 +25,15 @@ public class Plugin : BasePlugin
         string pluginDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         string bundlePath = Path.Combine(pluginDir, "bigstyle");
 
-        AssetBundle bun = BigFit.NativeBundle.LoadFromFile(bundlePath);
+        AssetBundle bun = NativeBundle.LoadFromFile(bundlePath);
 
-        BigFit.Plugin.RegisterCosmetic(new Cosmetic() { name = "Top Hat", id = "bigstyle.tophat", parent = "head", model = BigFit.NativeBundle.LoadGameObject(bun, "assets/tophat.fbx") });
-        BigFit.Plugin.RegisterCosmetic(new Cosmetic() { name = "Cloak", id = "bigstyle.cloak", parent = "torso", model = BigFit.NativeBundle.LoadGameObject(bun, "assets/cloak.fbx") });
-        BigFit.Plugin.RegisterCosmetic(new Cosmetic() { name = "Alien Antennae", id = "bigstyle.antennae", parent = "head", model = BigFit.NativeBundle.LoadGameObject(bun, "assets/antennae.fbx") });
-        BigFit.Plugin.RegisterCosmetic(new Cosmetic() { name = "Monocle", id = "bigstyle.monocle", parent = "head", model = BigFit.NativeBundle.LoadGameObject(bun, "assets/monocle.fbx") });
+        BigFit.Plugin.RegisterCosmetic(new Cosmetic() { name = "Top Hat", id = "bigstyle.tophat", parent = "head", model = NativeBundle.LoadGameObject(bun, "assets/tophat.fbx") });
+        BigFit.Plugin.RegisterCosmetic(new Cosmetic() { name = "Cloak", id = "bigstyle.cloak", parent = "torso", model = NativeBundle.LoadGameObject(bun, "assets/cloak.fbx") });
+        BigFit.Plugin.RegisterCosmetic(new Cosmetic() { name = "Alien Antennae", id = "bigstyle.antennae", parent = "head", model = NativeBundle.LoadGameObject(bun, "assets/antennae.fbx") });
+        BigFit.Plugin.RegisterCosmetic(new Cosmetic() { name = "Monocle", id = "bigstyle.monocle", parent = "head", model = NativeBundle.LoadGameObject(bun, "assets/monocle.fbx") });
+        BigFit.Plugin.RegisterCosmetic(new Cosmetic() { name = "Propeller Cap", id = "bigstyle.prophat", parent = "head", model = NativeBundle.LoadGameObject(bun, "assets/propellercap.fbx") });
+        BigFit.Plugin.RegisterCosmetic(new Cosmetic() { name = "Bowtie", id = "bigstyle.bowtie", parent = "torso", model = NativeBundle.LoadGameObject(bun, "assets/bowtie.fbx") });
+        BigFit.Plugin.RegisterCosmetic(new Cosmetic() { name = "Glasses", id = "bigstyle.glasses", parent = "head", model = NativeBundle.LoadGameObject(bun, "assets/glasses.fbx") });
 
         Logger.LogInfo($"{Name} loaded");
     }
