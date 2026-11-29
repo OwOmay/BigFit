@@ -105,8 +105,16 @@ internal class CosmeticData
                 Il2CppArrayBase<Material> materials = renderer.sharedMaterials;
                 for (int j = 0; j < materials.Count; j++)
                 {
-                    ConvertShader(materials[j], shader);
+                    if (materials[j].GetColor("_Color").a <= 0.001f)
+                    {
+                        materials[j] = meshes[cosmetic.parent].GetComponent<MeshRenderer>().material;
+                    }
+                    else
+                    {
+                        ConvertShader(materials[j], shader);
+                    }
                 }
+                renderer.sharedMaterials = materials as Il2CppReferenceArray<Material>;
 
                 PlayerLooks.LooksRenderer looksRenderer = new() { renderer = renderer };
                 looksRenderer.SetLocal(cosmetic.parent == "head" || cosmetic.parent == "torso");
@@ -162,6 +170,8 @@ internal class CosmeticData
         int standardMode = mat.HasProperty("_Mode") ? Mathf.RoundToInt(mat.GetFloat("_Mode")) : 0;
 
         mat.shader = shader;
+
+
 
         if (mat.HasProperty("_BaseColor"))
         {
