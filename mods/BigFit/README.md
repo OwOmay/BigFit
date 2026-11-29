@@ -7,6 +7,7 @@ Enable cosmetics in menu.
 
 ## Developer
 Check out BigStyle, the default cosmetic mod, for how to use it.
+In Unity, you can use the `BigFitTemplate` in the root of the source repository. Add an AssetBundle to put all of your cosmetics into, and export it from Assets>Build AssetBundles. In your 3D software of choice (e.g. Blender), I recommend exporting FBX, with path mode "Copy."
 
 ## Credits
 Made by OwOmay  

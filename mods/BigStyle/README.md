@@ -10,3 +10,6 @@ Enable cosmetics in menu.
  - Monocle
  - Alien Antennae
  - Cloak
+ - Glasses
+ - Propeller Cap
+ - Bowtie
